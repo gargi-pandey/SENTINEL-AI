@@ -1,0 +1,12 @@
+{
+  "John Doe": {
+    "age": 30,
+    "crime": "Robbery",
+    "status": "Wanted"
+  },
+  "Jane Smith": {
+    "age": 28,
+    "crime": "Fraud",
+    "status": "Under Investigation"
+  }
+}

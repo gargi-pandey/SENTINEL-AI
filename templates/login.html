@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sentinel AI — Secure Login" />
+  <title>Sentinel AI — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #050505;
+      --bg-surface: #0a0a0c;
+      --bg-card: rgba(20, 20, 25, 0.7);
+      --bg-elevated: rgba(30, 30, 40, 0.8);
+      --bg-input: rgba(0, 0, 0, 0.5);
+      --primary: #3b82f6; --primary-dark: #1e3a8a; --primary-glow: rgba(59,130,246,0.3);
+      --accent: #06b6d4; --accent-glow: rgba(6,182,212,0.25);
+      --error: #ef4444; --error-glow: rgba(239,68,68,0.3);
+      --success: #22c55e; --success-glow: rgba(34,197,94,0.2);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.15);
+      --radius: 12px; --radius-sm: 8px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --font: 'Inter', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 20% 30%, rgba(59,130,246,0.08), transparent),
+        radial-gradient(ellipse 500px 350px at 80% 70%, rgba(6,182,212,0.06), transparent);
+      animation: bgShift 15s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes bgShift {
+      0% { opacity: 0.6; }
+      100% { opacity: 1; }
+    }
+
+    /* Grid pattern overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .login-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 26rem;
+      padding: 1.5rem;
+    }
+
+    /* Brand */
+    .brand {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .brand__logo {
+      font-size: 2.25rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+    .brand__sub {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-top: 0.375rem;
+      font-family: var(--mono);
+    }
+    .brand__tagline {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-top: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Card */
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), var(--accent), transparent);
+      opacity: 0.6;
+    }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 1.75rem;
+      background: var(--bg-input);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 0.5rem;
+      text-align: center;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all var(--transition);
+      border: none;
+      background: none;
+      font-family: var(--font);
+    }
+    .auth-tab:hover { color: var(--text-secondary); }
+    .auth-tab--active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Form */
+    .auth-form { display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.375rem; }
+    .form-label {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .form-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      font-family: var(--font);
+      color: var(--text-primary);
+      outline: none;
+      transition: all var(--transition);
+    }
+    .form-input::placeholder { color: var(--text-muted); }
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    /* Submit */
+    .btn-submit {
+      width: 100%;
+      padding: 0.75rem;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all var(--transition);
+      margin-top: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+    .btn-submit:hover {
+      box-shadow: 0 6px 24px var(--primary-glow);
+      transform: translateY(-1px);
+    }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.25rem 0;
+      color: var(--text-muted);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* OAuth Buttons */
+    .oauth-buttons { display: flex; gap: 0.75rem; }
+    .btn-oauth {
+      flex: 1;
+      padding: 0.625rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all var(--transition);
+    }
+    .btn-oauth:hover {
+      border-color: var(--border-hover);
+      background: rgba(255,255,255,0.06);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+    .btn-oauth svg { width: 1.125rem; height: 1.125rem; }
+
+    /* Messages */
+    .msg { padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.8125rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .msg--error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: var(--error); }
+    .msg--success { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25); color: var(--success); }
+
+    /* Footer */
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .login-container { padding: 1rem; }
+      .auth-card { padding: 1.5rem; }
+      .brand__logo { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="brand">
+      <h1 class="brand__logo">SENTINEL</h1>
+      <p class="brand__sub">Reconnaissance System v2.0</p>
+      <p class="brand__tagline">Secure access to the Face Recognition Command Center</p>
+    </div>
+
+    <div class="auth-card">
+      {% if error %}
+      <div class="msg msg--error">
+        <span class="material-symbols-outlined" style="font-size:1.125rem;">error</span>
+        {{ error }}
+      </div>
+      {% endif %}
+      {% if success %}
+      <div class="msg msg--success">
+        <span class="material-symbols-outlined" style="font-size:1.125rem;">check_circle</span>
+        {{ success }}
+      </div>
+      {% endif %}
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab auth-tab--active" onclick="switchTab('login')">Sign In</button>
+        <button id="tab-signup" class="auth-tab" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login" class="auth-form" method="POST" action="/auth/login">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input class="form-input" type="email" id="login-email" name="email" placeholder="operator@sentinel.io" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input class="form-input" type="password" id="login-password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-submit">
+          <span class="material-symbols-outlined" style="font-size:1.125rem;">login</span>
+          Authenticate
+        </button>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="form-signup" class="auth-form" method="POST" action="/auth/signup" style="display:none;">
+        <div class="form-group">
+          <label class="form-label" for="signup-email">Email Address</label>
+          <input class="form-input" type="email" id="signup-email" name="email" placeholder="newuser@sentinel.io" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-password">Password</label>
+          <input class="form-input" type="password" id="signup-password" name="password" placeholder="Min 6 characters" required minlength="6" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn-submit">
+          <span class="material-symbols-outlined" style="font-size:1.125rem;">person_add</span>
+          Create Account
+        </button>
+      </form>
+
+      <div class="divider">or continue with</div>
+
+      <div class="oauth-buttons">
+        <a class="btn-oauth" href="/auth/oauth/google">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Google
+        </a>
+        <a class="btn-oauth" href="/auth/oauth/github">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21.5c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <p class="auth-footer">SENTINEL AI • SECURE ACCESS TERMINAL</p>
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tab) {
+      const loginForm = document.getElementById('form-login');
+      const signupForm = document.getElementById('form-signup');
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+
+      if (tab === 'signup') {
+        loginForm.style.display = 'none';
+        signupForm.style.display = 'flex';
+        tabLogin.classList.remove('auth-tab--active');
+        tabSignup.classList.add('auth-tab--active');
+      } else {
+        loginForm.style.display = 'flex';
+        signupForm.style.display = 'none';
+        tabLogin.classList.add('auth-tab--active');
+        tabSignup.classList.remove('auth-tab--active');
+      }
+    }
+
+    // If server returned mode=signup, switch to that tab
+    {% if mode == 'signup' %}
+    switchTab('signup');
+    {% endif %}
+
+    // OAuth callback handling — capture hash fragment tokens
+    {% if oauth_callback %}
+    (function() {
+      const hash = window.location.hash.substring(1);
+      if (hash) {
+        const params = new URLSearchParams(hash);
+        const accessToken = params.get('access_token');
+        if (accessToken) {
+          fetch('/auth/session', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ access_token: accessToken })
+          })
+          .then(r => r.json())
+          .then(data => {
+            if (data.ok) {
+              window.location.href = '/';
+            } else {
+              document.querySelector('.auth-card').insertAdjacentHTML('afterbegin',
+                '<div class="msg msg--error"><span class="material-symbols-outlined" style="font-size:1.125rem;">error</span>OAuth login failed. Please try again.</div>');
+            }
+          })
+          .catch(() => { window.location.href = '/'; });
+        }
+      }
+    })();
+    {% endif %}
+  </script>
+</body>
+</html>

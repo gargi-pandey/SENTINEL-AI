@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sentinel AI - Face Recognition Interface</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-primary": "#b8c4ff",
+                    "surface": "#f8f9fa",
+                    "tertiary-fixed": "#ffdbce",
+                    "on-tertiary-fixed-variant": "#802a00",
+                    "primary-container": "#1e40af",
+                    "on-background": "#191c1d",
+                    "on-secondary-fixed": "#0e1840",
+                    "inverse-on-surface": "#f0f1f2",
+                    "surface-container-high": "#e7e8e9",
+                    "primary-fixed": "#dde1ff",
+                    "on-primary-fixed": "#001453",
+                    "on-secondary-fixed-variant": "#3b446e",
+                    "tertiary": "#611e00",
+                    "surface-container": "#edeeef",
+                    "outline-variant": "#c4c5d5",
+                    "on-tertiary-container": "#ffa583",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "tertiary-container": "#872d00",
+                    "surface-bright": "#f8f9fa",
+                    "surface-container-highest": "#e1e3e4",
+                    "on-primary": "#ffffff",
+                    "on-primary-container": "#a8b8ff",
+                    "background": "#f8f9fa",
+                    "secondary-fixed": "#dde1ff",
+                    "surface-container-low": "#f3f4f5",
+                    "secondary-container": "#c3ccfe",
+                    "primary": "#00288e",
+                    "outline": "#757684",
+                    "on-primary-fixed-variant": "#173bab",
+                    "surface-variant": "#e1e3e4",
+                    "error": "#ba1a1a",
+                    "on-tertiary": "#ffffff",
+                    "secondary": "#525c87",
+                    "surface-dim": "#d9dadb",
+                    "inverse-surface": "#2e3132",
+                    "on-surface": "#191c1d",
+                    "error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#ffb59a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "on-secondary-container": "#4c5680",
+                    "on-tertiary-fixed": "#380d00",
+                    "on-error": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "surface-tint": "#3755c3",
+                    "secondary-fixed-dim": "#bbc4f6",
+                    "on-surface-variant": "#444653"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .editorial-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- SideNavBar (Shared Component) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-slate-100 dark:bg-slate-900 flex flex-col h-full py-6">
+<div class="px-6 mb-10">
+<h1 class="text-2xl font-black tracking-tighter text-blue-800 dark:text-blue-500">Sentinel</h1>
+<p class="font-inter tracking-tight headline-sm font-bold text-slate-900 dark:text-slate-100">Sovereign Interface</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 text-blue-800 dark:text-blue-400 font-bold border-l-4 border-blue-800 dark:border-blue-400 pl-4 py-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 pl-5 py-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">folder_shared</span>
+                Identity DB
+            </a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 pl-5 py-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">videocam</span>
+                Live Monitoring
+            </a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 pl-5 py-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">monitoring</span>
+                Analytics
+            </a>
+<a class="flex items-center gap-3 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 pl-5 py-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">settings</span>
+                Settings
+            </a>
+</nav>
+<div class="px-6 mt-auto">
+<div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-xl">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="close-up portrait of a professional male chief security analyst with sharp features and neutral expression in a dark office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHdnaxs0ahJ-N8xQPFRUJmEpTGV4VgQkFYSjkKVONvVkzLJ1nve6whC-LQ2qjfe-PwCHmOpgXDCpEqaggcCO3qpmnQj7b5QaIo4EyDWMz7Ybdhmdm2-12wuwv4Wdd2mN42-L-EQWNcw8nKS-TrjNlHP6bBoCfieoddhmGHXohLX4XRZ1rwEzNzWCzItcjRHqu993baG1YQGliscQ9qfbyieNquG7SKNPN_eKPQ_6aUJdvp2JT1l7pPQNRjWOU7HTMf9X6rrRGYXr0"/>
+<div>
+<p class="text-sm font-bold">Chief Analyst</p>
+<p class="text-xs text-slate-500">ID: #4429</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 min-h-screen">
+<!-- TopNavBar (Shared Component) -->
+<header class="sticky top-0 w-full h-16 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 flex justify-between items-center px-10">
+<div class="flex items-center gap-4">
+<span class="text-xl font-extrabold text-blue-800 dark:text-blue-500">Sentinel AI</span>
+<span class="h-4 w-px bg-slate-200"></span>
+<span class="font-inter body-md font-medium tracking-normal text-slate-700 dark:text-slate-300">Command Center / Dashboard</span>
+</div>
+<div class="cursor-pointer flex items-center gap-6">
+<span class="material-symbols-outlined text-slate-500 hover:text-blue-600 transition-colors">schedule</span>
+<span class="material-symbols-outlined text-slate-500 hover:text-blue-600 transition-colors">notifications</span>
+<span class="material-symbols-outlined text-slate-500 hover:text-blue-600 transition-colors">contrast</span>
+<img class="w-8 h-8 rounded-full" data-alt="professional profile avatar of a security chief analyst with calm serious demeanor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz8cDvhIQLKNdR_FDq11Krr3G9J2unfvMkKY5dyF4uE3_4jRrdbr51aRZH5JGozUPhXvUWaXWPlipvADOBknukiBvtstYksodJ-fz80Q_-7-jUmND_jjKNcJSHjbKHpaT2DN5ISRCe4GW0-LTsASNgoHv3EQmPIBCE-wdcn9QoQw5_gwyGhjYBSC7aXnl7W4chdT2QR_fxkq_e9DQ1UHGizT4qyotGX1vqFTn_BcfLqIyHI9OrgX1jz4gZ8OD7cVzp6tBrmcRb6fI"/>
+</div>
+</header>
+<div class="p-8 space-y-8">
+<!-- Quick Stats Section -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+<!-- Stat Card 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant/10">
+<div class="flex justify-between items-start mb-4">
+<span class="label-sm uppercase tracking-widest text-slate-500 font-bold">Total Criminals</span>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div class="flex items-baseline gap-2">
+<h2 class="text-3xl font-black text-on-surface -tracking-tighter">2</h2>
+<span class="text-xs text-error font-bold">+12%</span>
+</div>
+</div>
+<!-- Stat Card 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant/10">
+<div class="flex justify-between items-start mb-4">
+<span class="label-sm uppercase tracking-widest text-slate-500 font-bold">Total Normal</span>
+<span class="material-symbols-outlined text-primary">verified_user</span>
+</div>
+<div class="flex items-baseline gap-2">
+<h2 class="text-3xl font-black text-on-surface -tracking-tighter">3</h2>
+<span class="text-xs text-primary font-bold">+2.4k</span>
+</div>
+</div>
+<!-- Stat Card 3 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant/10">
+<div class="flex justify-between items-start mb-4">
+<span class="label-sm uppercase tracking-widest text-slate-500 font-bold">Detections Today</span>
+<span class="material-symbols-outlined text-secondary">visibility</span>
+</div>
+<div class="flex flex-col">
+<h2 class="text-3xl font-black text-on-surface -tracking-tighter">3,812</h2>
+<div class="mt-2 h-8 w-full flex items-end gap-1">
+<div class="w-full bg-blue-100 h-2 rounded-full"></div>
+<div class="w-full bg-blue-200 h-4 rounded-full"></div>
+<div class="w-full bg-blue-300 h-3 rounded-full"></div>
+<div class="w-full bg-blue-400 h-6 rounded-full"></div>
+<div class="w-full bg-blue-500 h-5 rounded-full"></div>
+<div class="w-full bg-blue-600 h-8 rounded-full"></div>
+</div>
+</div>
+</div>
+<!-- Stat Card 4 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-outline-variant/10">
+<div class="flex justify-between items-start mb-4">
+<span class="label-sm uppercase tracking-widest text-slate-500 font-bold">Threat Level</span>
+<div class="px-2 py-1 bg-tertiary-container rounded text-[10px] font-bold text-on-tertiary-container">ELEVATED</div>
+</div>
+<div class="flex items-center gap-3">
+<h2 class="text-3xl font-black text-tertiary -tracking-tighter">Medium</h2>
+<div class="flex gap-1">
+<div class="w-1.5 h-6 bg-slate-200 rounded-full"></div>
+<div class="w-1.5 h-6 bg-tertiary rounded-full"></div>
+<div class="w-1.5 h-6 bg-slate-200 rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Monitoring Canvas -->
+<div class="editorial-grid">
+<!-- Camera Feed -->
+<div class="col-span-8 space-y-4">
+<div class="bg-black rounded-xl overflow-hidden relative group aspect-video">
+<img class="w-full h-full object-cover opacity-80" data-alt="high-angle security camera view of a crowded modern airport terminal with travelers and blue atmospheric lighting" src="http://localhost:5001/video_feed"/>
+<div class="absolute inset-0 pointer-events-none p-6">
+<div class="flex justify-between">
+<div class="bg-black/60 backdrop-blur-md px-3 py-1 rounded text-white text-xs font-mono tracking-tighter">
+                                    CAM_04 // TERMINAL_WEST // 60 FPS
+                                </div>
+<div class="flex gap-2">
+<span class="flex items-center gap-1 bg-error/90 text-white px-2 py-1 rounded text-[10px] font-bold tracking-widest">
+<span class="w-2 h-2 bg-white rounded-full animate-pulse"></span> REC
+                                    </span>
+</div>
+</div>
+<span class="material-symbols-outlined">photo_camera</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors">
+<span class="material-symbols-outlined">grid_view</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Live Stream Data Panel -->
+<div class="col-span-4 bg-surface-container-low rounded-xl p-6 flex flex-col">
+<h3 class="title-lg font-bold mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">analytics</span>
+                        Live Analysis
+                    </h3>
+<div class="space-y-4 flex-1 overflow-y-auto pr-2">
+<!-- Detection Item -->
+</div>
+<button class="mt-6 w-full py-3 bg-primary text-white rounded-lg font-bold text-sm tracking-wide shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">file_download</span>
+                        Export Session Log
+                    </button>
+</div>
+</div>
+<!-- Recent Detections Table Section -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/10 overflow-hidden">
+<div class="px-8 py-6 flex justify-between items-center bg-white border-b border-slate-50">
+<div>
+<h3 class="title-lg font-extrabold text-on-surface">Recent Global Detections</h3>
+<p class="text-xs text-slate-400 mt-1 uppercase tracking-wider font-medium">Aggregated data from all 24 active nodes</p>
+</div>
+<div class="flex gap-2">
+<div class="relative">
+<input class="bg-surface-container-low border-none rounded-lg py-2 pl-10 pr-4 text-xs w-64 focus:ring-2 focus:ring-primary/20" placeholder="Search by name..." type="text"/>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">search</span>
+</div>
+<button class="px-4 py-2 bg-surface-container-high rounded-lg text-xs font-bold text-slate-700 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">filter_list</span>
+                            Filter
+                        </button>
+</div>
+</div>
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low/50">
+<th class="px-8 py-4 label-sm text-slate-500 font-bold uppercase">Timestamp</th>
+<th class="px-8 py-4 label-sm text-slate-500 font-bold uppercase">Subject</th>
+<th class="px-8 py-4 label-sm text-slate-500 font-bold uppercase">Type</th>
+<th class="px-8 py-4 label-sm text-slate-500 font-bold uppercase">Confidence</th>
+<th class="px-8 py-4 label-sm text-slate-500 font-bold uppercase">Node ID</th>
+<th class="px-8 py-4 label-sm text-slate-500 font-bold uppercase text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100">
+<tr class="hover:bg-slate-50 transition-colors group">
+<td class="px-8 py-4 text-sm font-mono text-slate-600">14:02:11</td>
+<td class="px-8 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-200 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="small thumbnail headshot of a person identified as a criminal match in the system" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJTx-xMFSEJxXSg9IH_l587Djfg2NGYsiokfiakcuy4_Auu2sPHsgW0TVlgIzRnufsDpKOnUEwY5L-4SNSaOPCf1c3rifaYmjvSVYuWY-_9kWWno_ZOs2KDbUsACFxd4Yyi6EnC-Ka8WH8kxAb-ivnw98-rrom_XB2LoclMyIdWjA6b2EE--odDYX571EYVhpkUOTSSdfpTaHw_yEybTfXr8Pg4dhX5cJXR1ACkiFAMYaDgtg7EHwwhN2MxUuZJiIvONv_eSJ-TVg"/>
+</div>
+<span class="text-sm font-bold">Marcus Vane</span>
+</div>
+</td>
+<td class="px-8 py-4">
+<span class="px-2 py-1 bg-error-container text-on-error-container text-[10px] font-bold rounded">CRIMINAL</span>
+</td>
+<td class="px-8 py-4">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-error" style="width: 94%"></div>
+</div>
+<span class="text-[10px] font-bold font-mono">94.1%</span>
+</div>
+</td>
+<td class="px-8 py-4 text-xs font-medium text-slate-500">CAM_04</td>
+<td class="px-8 py-4 text-right">
+<button class="text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 transition-colors group">
+<td class="px-8 py-4 text-sm font-mono text-slate-600">14:02:08</td>
+<td class="px-8 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-200 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="small digital identification headshot of a verified individual" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDINQ_rq9TB5cavxe-ubekaYbS3hn4j0TWFhP9b7qfKcfQ0UeaPnGCzTZ4lrqPZTuvIa2gYb07sTd96k5QTrwdVPxNLmbEn4lJru3CBQB3VPFRXiwlHwwY-yey8HfXQ8XuBc75l5GXoGABbPJNm_OE8u6SPicRoWreIFh4yoXSTbtDqEgSuLZeSzXJZiPM9xrNkQbtOKQb4N_HbzFX_rTC6GcOdVqyLtXmai48kJvqc2iALlZp2-hBVYsRIyo7L26dybG0VEQxgkrY"/>
+</div>
+<span class="text-sm font-bold">Elena Rossi</span>
+</div>
+</td>
+<td class="px-8 py-4">
+<span class="px-2 py-1 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded">NORMAL</span>
+</td>
+<td class="px-8 py-4">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 99%"></div>
+</div>
+<span class="text-[10px] font-bold font-mono">99.8%</span>
+</div>
+</td>
+<td class="px-8 py-4 text-xs font-medium text-slate-500">CAM_04</td>
+<td class="px-8 py-4 text-right">
+<button class="text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 transition-colors group">
+<td class="px-8 py-4 text-sm font-mono text-slate-600">14:01:55</td>
+<td class="px-8 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-slate-200 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="digital identification thumbnail of a man looking at the sensor" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYWbss9JrJ75z58XmPrB2UU1NldD0Ca8ikYhUexTDTaZPXoxZsquDCqIE0jKK9so47nErmpG7Kcm5eVpzR7kkPrmRzyPJYIRWKAj7VA2e0S2mX6mjffoVsEU5xxm8FdOI-Eha3LQNiCuxbpsudhlvfiMz2y0sfN6BQ5fIodDqj3LXwWySyadcjQ4XA5JdFvuciwcRpxTRZp8HkJmq-Kmr6JVaW7sk70tYPEvGz_mXeBGcRjtLux6qyQyW81CQOuq-UOABtdvD-Yuc"/>
+</div>
+<span class="text-sm font-bold">David Chen</span>
+</div>
+</td>
+<td class="px-8 py-4">
+<span class="px-2 py-1 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded">NORMAL</span>
+</td>
+<td class="px-8 py-4">
+<div class="flex items-center gap-2">
+<div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 98%"></div>
+</div>
+<span class="text-[10px] font-bold font-mono">98.4%</span>
+</div>
+</td>
+<td class="px-8 py-4 text-xs font-medium text-slate-500">CAM_02</td>
+<td class="px-8 py-4 text-right">
+<button class="text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="px-8 py-4 bg-surface-container-low flex justify-center">
+<button class="text-xs font-bold text-primary hover:underline transition-all">View All Detection History (2,840+ items)</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

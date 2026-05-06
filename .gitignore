@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pkl
+*.db
+detections/
+uploads/
+DATASET/
+known_faces/
+*.csv
+.vscode/
+.DS_Store

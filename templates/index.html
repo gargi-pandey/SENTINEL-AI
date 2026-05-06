@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sentinel AI — Face Recognition Command Center" />
+  <title>Sentinel AI — Face Recognition Interface</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    /* Prevent icon text ligatures from leaking if font fails to load */
+    .material-symbols-outlined { 
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; 
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
+      text-transform: none;
+      letter-spacing: normal;
+      word-wrap: normal;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <h1 class="sidebar__brand-title">SENTINEL</h1>
+      <p class="sidebar__brand-subtitle">Reconnaissance System v2.0</p>
+    </div>
+
+    <div class="sidebar__system">
+      <div class="system-status">
+        <div class="system-status__title">System Status</div>
+        <div class="system-status__row">
+          <span class="system-status__label">Server</span>
+          <span class="system-status__dot system-status__dot--online"></span>
+        </div>
+        <div class="system-status__row">
+          <span class="system-status__label">FaceNet Model</span>
+          <span class="system-status__dot system-status__dot--online"></span>
+        </div>
+        <div class="system-status__row">
+          <span id="cam-status-dot-label" class="system-status__label">Camera</span>
+          <span id="cam-status-dot" class="system-status__dot system-status__dot--offline"></span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a id="nav-dashboard" class="sidebar__link sidebar__link--active">
+        <span class="material-symbols-outlined">dashboard</span> Dashboard
+      </a>
+      <a id="nav-database" class="sidebar__link">
+        <span class="material-symbols-outlined">folder_shared</span> Identity DB
+      </a>
+      <a id="nav-live" class="sidebar__link">
+        <span class="material-symbols-outlined">videocam</span> Live Monitoring
+      </a>
+      <a id="nav-analytics" class="sidebar__link">
+        <span class="material-symbols-outlined">monitoring</span> Analytics
+      </a>
+      <a id="nav-forensics" class="sidebar__link">
+        <span class="material-symbols-outlined">fingerprint</span> Forensic Analysis
+      </a>
+    </nav>
+
+    <div class="sidebar__user">
+      <div class="sidebar__user-card">
+        <div class="sidebar__avatar">{{ session.get('user_email', 'CA')[0] | upper }}</div>
+        <div>
+          <p class="sidebar__user-name">{{ session.get('user_email', 'Chief Analyst') }}</p>
+          <p class="sidebar__user-id">Sentinel Operator</p>
+        </div>
+      </div>
+      <a href="/auth/logout" class="sidebar__logout">
+        <span class="material-symbols-outlined">logout</span> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <header class="top-header">
+      <div class="top-header__left">
+        <span class="top-header__brand">SENTINEL AI</span>
+        <span class="top-header__divider"></span>
+        <span id="page-title" class="top-header__page-title">Dashboard</span>
+      </div>
+      <div class="top-header__actions">
+        <button id="theme-toggle" class="top-header__icon-btn" title="Toggle theme">
+          <span id="theme-toggle-icon" class="material-symbols-outlined">light_mode</span>
+        </button>
+        <button id="audio-toggle" class="top-header__icon-btn" title="Enable/Disable Audio Alerts">
+          <span id="audio-toggle-icon" class="material-symbols-outlined" style="color: var(--error);">volume_off</span>
+        </button>
+        <span class="material-symbols-outlined top-header__icon">notifications</span>
+        <span class="material-symbols-outlined top-header__icon">settings</span>
+      </div>
+    </header>
+
+    <div class="page-content" id="dashboard-view">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Criminal Profiles</span>
+            <span class="material-symbols-outlined stat-card__icon--error">gpp_bad</span>
+          </div>
+          <h2 id="stat-criminals" class="stat-card__value">—</h2>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Normal Profiles</span>
+            <span class="material-symbols-outlined stat-card__icon--primary">verified_user</span>
+          </div>
+          <h2 id="stat-normal" class="stat-card__value">—</h2>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Detections</span>
+            <span class="material-symbols-outlined stat-card__icon--secondary">visibility</span>
+          </div>
+          <h2 id="stat-detections" class="stat-card__value">0</h2>
+          <div class="micro-bars">
+            <div class="micro-bars__bar" style="height:20%;background:#1e3a8a;"></div>
+            <div class="micro-bars__bar" style="height:45%;background:#1d4ed8;"></div>
+            <div class="micro-bars__bar" style="height:30%;background:#2563eb;"></div>
+            <div class="micro-bars__bar" style="height:70%;background:#3b82f6;"></div>
+            <div class="micro-bars__bar" style="height:55%;background:#60a5fa;"></div>
+            <div class="micro-bars__bar" style="height:100%;background:#93c5fd;"></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Threat Level</span>
+            <span class="threat-badge threat-badge--elevated">ELEVATED</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <h2 class="stat-card__value" style="color:var(--error);">MED</h2>
+            <div class="threat-bars">
+              <div class="threat-bars__bar"></div>
+              <div class="threat-bars__bar threat-bars__bar--active"></div>
+              <div class="threat-bars__bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Section -->
+      <div class="upload-section" style="margin-bottom: 1.5rem;">
+        <h3 class="upload-section__title"><span class="material-symbols-outlined">cloud_upload</span> Offline Analysis</h3>
+        <div class="upload-zone" id="upload-zone" ondragover="event.preventDefault(); this.classList.add('upload-zone--drag')" ondragleave="this.classList.remove('upload-zone--drag')" ondrop="handleDrop(event)">
+          <span class="material-symbols-outlined upload-zone__icon">upload_file</span>
+          <p class="upload-zone__text">Drag & drop photos or videos here</p>
+          <p class="upload-zone__subtext">Supported: JPG, PNG, MP4</p>
+          <button class="btn-primary" style="margin-top:1rem; width:auto; padding:0.5rem 1.5rem;" onclick="document.getElementById('file-input').click()">Browse Files</button>
+          <input type="file" id="file-input" style="display:none;" accept="image/*,video/mp4" onchange="handleFileSelect(event)" />
+        </div>
+        <div id="upload-progress" class="upload-progress" style="display:none;">
+          <p class="upload-progress__text" id="upload-progress-text">Analyzing file...</p>
+          <div class="upload-progress__bar"><div class="upload-progress__fill" id="upload-progress-fill"></div></div>
+        </div>
+        <div id="upload-success-container" class="upload-success" style="display:none; text-align:center; padding: 2rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-top: 1rem;">
+          <span class="material-symbols-outlined" style="font-size:3rem; color:var(--success); margin-bottom: 0.5rem;">check_circle</span>
+          <p style="font-weight:700; font-size: 1.125rem; margin-bottom:0.25rem;">Analysis Complete</p>
+          <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:1.5rem;">The file has been successfully processed and matched.</p>
+          <div style="display:flex; gap:1rem; justify-content:center;">
+            <button class="btn-primary" style="width:auto; padding:0.5rem 1.5rem;" onclick="showForensicsTab()">View Results</button>
+            <button class="top-header__icon-btn" style="border-radius:var(--radius-sm); padding:0.5rem 1rem; width:auto; gap: 0.5rem;" onclick="resetUploadZone()"><span class="material-symbols-outlined" style="font-size:1rem;">upload</span> Upload Another</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="detections-table-wrapper">
+        <div class="detections-table__header">
+          <div>
+            <h3 id="table-title" class="detections-table__title">Recent Detections</h3>
+            <p id="table-subtitle" class="detections-table__subtitle">Live data from active cameras and uploads</p>
+          </div>
+          <div class="detections-table__controls">
+            <div class="search-wrapper">
+              <span class="material-symbols-outlined">search</span>
+              <input id="search-input" class="search-input" type="text" placeholder="Search by name..." />
+            </div>
+            <button class="btn-secondary" id="btn-toggle-filters">
+              <span class="material-symbols-outlined">filter_list</span> Filters
+            </button>
+          </div>
+        </div>
+        
+        <!-- Phase 1: Advanced Filters -->
+        <div id="filter-panel" class="filter-panel">
+          <div class="filter-group">
+            <label class="filter-label">Time Range</label>
+            <select class="filter-select" id="filter-time">
+              <option value="all">All Time</option>
+              <option value="1h">Last Hour</option>
+              <option value="24h">Last 24 Hours</option>
+              <option value="7d">Last 7 Days</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Type</label>
+            <select class="filter-select" id="filter-type">
+              <option value="all">All Types</option>
+              <option value="criminal">Criminal</option>
+              <option value="suspicious">Suspicious</option>
+              <option value="normal">Normal</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label">Confidence</label>
+            <select class="filter-select" id="filter-conf">
+              <option value="all">Any Confidence</option>
+              <option value="high">> 90% (High)</option>
+              <option value="med">> 70% (Medium)</option>
+            </select>
+          </div>
+          <div class="filter-group" style="justify-content:flex-end;">
+            <button class="btn-secondary" style="width:100%;justify-content:center;background:var(--primary);color:#fff;border-color:var(--primary);" onclick="applyFilters()">Apply Filters</button>
+          </div>
+        </div>
+        
+        <table class="detections-table">
+          <thead><tr>
+            <th>Time</th><th>Name</th><th>Type</th><th>Mask Status</th><th>Info</th><th>Node</th>
+          </tr></thead>
+          <tbody id="main-table"></tbody>
+        </table>
+        <div class="detections-table__footer">
+          <button>View All Detection History</button>
+        </div>
+      </div>
+    </div> <!-- END dashboard-view -->
+
+    <!-- Live Monitoring View -->
+    <div class="page-content" id="live-view" style="display:none; height: calc(100vh - 8rem);">
+      <div class="monitor-grid" style="height: 100%;">
+        <div id="camera-container" class="camera-feed" style="height: 100%;">
+          <!-- Placeholder (shown when camera off) -->
+          <div id="camera-placeholder" class="camera-placeholder">
+            <span class="material-symbols-outlined camera-placeholder__icon">videocam_off</span>
+            <p class="camera-placeholder__text">Camera feed inactive</p>
+            <button id="btn-start-camera" class="btn-camera" onclick="toggleCamera()">
+              <span class="material-symbols-outlined">play_circle</span>
+              Initialize Camera
+            </button>
+            <p class="camera-placeholder__status">Awaiting operator command...</p>
+          </div>
+          <!-- Stream (shown when camera active) -->
+          <img id="camera-stream" class="camera-feed__stream" style="display:none;" alt="Live feed" />
+          <div id="camera-overlay" class="camera-feed__overlay" style="display:none;">
+            <div class="camera-feed__top">
+              <div class="camera-feed__info">CAM_01 // MAIN_FEED // LIVE</div>
+              <div class="camera-feed__rec"><span class="camera-feed__rec-dot"></span> REC</div>
+            </div>
+          </div>
+          <div class="camera-feed__scanline" style="display:none;"></div>
+        </div>
+
+        <div class="live-panel" style="height: 100%;">
+          <h3 class="live-panel__title">
+            <span class="material-symbols-outlined">analytics</span> Live Analysis
+          </h3>
+          <div id="live-panel" class="live-panel__content">
+            <p class="live-panel__empty">// awaiting detections...</p>
+          </div>
+          <button class="btn-primary" style="margin-top:1rem;">
+            <span class="material-symbols-outlined" style="font-size:1rem;">file_download</span>
+            Export Log
+          </button>
+        </div>
+      </div>
+    </div> <!-- END live-view -->
+
+    <!-- Phase 1: Analytics View -->
+    <div class="page-content" id="analytics-view" style="display:none;">
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <h3 class="chart-card__title"><span class="material-symbols-outlined">bar_chart</span> Detection Timeline (24h)</h3>
+          <div class="chart-container"><canvas id="chart-timeline"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-card__title"><span class="material-symbols-outlined">pie_chart</span> Profile Breakdown</h3>
+          <div class="chart-container"><canvas id="chart-breakdown"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-card__title"><span class="material-symbols-outlined">warning</span> Repeat Offenders</h3>
+          <div id="analytics-offenders" class="offender-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forensic Analysis View -->
+    <div class="page-content" id="forensics-view" style="display:none;">
+      <div class="forensics-header">
+        <div>
+          <h2 class="page-title">Digital Forensic Report</h2>
+          <p class="page-subtitle">Evidence correlation and biometric matching results</p>
+        </div>
+        <div class="forensics-status-badge">
+          <span class="status-dot status-dot--online"></span>
+          SCANNING ENGINE ACTIVE
+        </div>
+      </div>
+
+      <div class="forensics-grid">
+        <!-- Evidence Capture -->
+        <div class="forensics-card forensics-card--evidence">
+          <div class="forensics-card__header">
+            <span class="material-symbols-outlined">center_focus_strong</span>
+            CAPTURED EVIDENCE
+          </div>
+          <div id="forensic-preview" class="forensic-preview">
+            <div class="forensic-placeholder">
+              <span class="material-symbols-outlined">upload_file</span>
+              <p>No active evidence. Upload a file to begin.</p>
+            </div>
+          </div>
+          <div class="forensic-meta">
+            <div class="meta-item">
+              <span class="meta-label">SOURCE:</span>
+              <span id="forensic-source-name" class="meta-value">N/A</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">TYPE:</span>
+              <span id="forensic-source-type" class="meta-value">N/A</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Matching Results -->
+        <div class="forensics-card forensics-card--results">
+          <div class="forensics-card__header">
+            <span class="material-symbols-outlined">database</span>
+            DATABASE CORRELATION
+          </div>
+          <div id="forensic-results-list" class="forensic-results-list">
+            <div class="forensic-empty">
+              <p>Waiting for data correlation...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Phase 1: Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Upload Analysis Modal -->
+  <div id="analysis-modal" class="modal-overlay" onclick="closeAnalysisModal(event)">
+    <div class="modal analysis-modal" onclick="event.stopPropagation()">
+      <div class="modal__header">
+        <h3 class="modal__title"><span class="material-symbols-outlined">analytics</span> Upload Analysis Results</h3>
+        <button class="modal__close" onclick="closeAnalysisModal()"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal__body analysis-grid">
+        <!-- Left side: Uploaded Image/Video Preview -->
+        <div class="analysis-media-section">
+          <h4 class="modal-section__title">Uploaded Source</h4>
+          <div id="analysis-preview-container" class="preview-container">
+            <!-- Image or Video injected via JS -->
+          </div>
+        </div>
+        
+        <!-- Right side: Detections List -->
+        <div class="analysis-results-section">
+          <h4 class="modal-section__title">Detected Profiles <span id="analysis-count-badge" class="badge">0</span></h4>
+          <div id="analysis-results-list" class="results-list">
+            <!-- Result items injected via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anti-Spoof Warning Modal -->
+  <div id="spoof-modal" class="modal-overlay" style="z-index: 9999;">
+    <div class="modal modal--spoof" style="max-width: 500px; text-align: center; border: 2px solid #f59e0b;">
+      <div class="modal__header" style="background: #fef3c7; border-bottom: 1px solid #fde68a;">
+        <h3 class="modal__title" style="color: #92400e;"><span class="material-symbols-outlined">gpp_maybe</span> ANTI-SPOOF ALERT</h3>
+        <button class="modal__close" onclick="document.getElementById('spoof-modal').classList.remove('modal-overlay--active')" style="color: #92400e;"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal__body" style="padding: 2rem;">
+        <div style="background: #fffbeb; border-radius: 50%; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
+          <span class="material-symbols-outlined" style="font-size: 3rem; color: #f59e0b; animation: pulse 1s infinite;">warning</span>
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: #1f2937; margin-bottom: 0.5rem;">Liveness Check Failed</h2>
+        <p style="color: #4b5563; margin-bottom: 1.5rem;">The system detected a potential biometric spoofing attempt (Photo, Video, or Screen re-capture).</p>
+        
+        <div id="spoof-preview-container" style="border: 4px solid #fef3c7; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 1.5rem; background: #000;">
+          <!-- Spoof crop here -->
+        </div>
+
+        <div style="background: #fffbeb; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid #fde68a; text-align: left;">
+          <p style="font-size: 0.75rem; font-weight: 700; color: #92400e; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Security Protocol:</p>
+          <p style="font-size: 0.875rem; color: #b45309;">Verify the identity manually or request a second liveness check from the subject.</p>
+        </div>
+        
+        <button class="btn-primary" style="margin-top: 1.5rem; width: 100%; background: #d97706; border-color: #b45309;" onclick="document.getElementById('spoof-modal').classList.remove('modal-overlay--active')">Acknowledge Threat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 1: Profile Modal -->
+  <div id="profile-modal" class="modal-overlay" onclick="closeProfileModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal__header">
+        <h3 class="modal__title"><span class="material-symbols-outlined">fingerprint</span> Identity Profile</h3>
+        <button class="modal__close" onclick="closeProfileModal()"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal__body">
+        <div>
+          <div class="profile-card">
+            <img id="modal-img" src="" class="profile-card__img" alt="Profile" />
+            <h2 id="modal-name" class="profile-card__name">—</h2>
+            <p id="modal-meta" class="profile-card__meta">—</p>
+            <span id="modal-badge" class="badge">UNKNOWN</span>
+            <div class="profile-details">
+              <div class="detail-row"><span class="detail-label">Status</span><span id="modal-status" class="detail-value">—</span></div>
+              <div class="detail-row"><span class="detail-label">Age/Gender</span><span id="modal-age" class="detail-value">—</span></div>
+              <div class="detail-row"><span class="detail-label">Known Crime</span><span id="modal-crime" class="detail-value detail-value--danger">—</span></div>
+              <div class="detail-row"><span class="detail-label">Total Sightings</span><span id="modal-total" class="detail-value">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="modal-section">
+            <h4 class="modal-section__title">Recent Sightings Timeline</h4>
+            <div id="modal-timeline" class="timeline"></div>
+          </div>
+          <div class="modal-section" style="margin-top:2rem;">
+            <h4 class="modal-section__title">Captured Evidence Gallery</h4>
+            <div id="modal-gallery" class="image-gallery"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
