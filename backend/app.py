@@ -1,11 +1,21 @@
 from flask import Flask, Response, jsonify, render_template, request, send_file, session
 from flask_cors import CORS
-import cv2, pickle, numpy as np, os, time, json, warnings, threading, sqlite3, psutil, glob
+import pickle, numpy as np, os, time, json, warnings, threading, sqlite3, psutil, glob
 from datetime import datetime
 from collections import Counter, defaultdict
-from keras_facenet import FaceNet
 from scipy.spatial.distance import cosine
 from dotenv import load_dotenv
+
+# Optional imports - may not be available on Vercel
+try:
+    import cv2
+except ImportError:
+    cv2 = None
+
+try:
+    from keras_facenet import FaceNet
+except ImportError:
+    FaceNet = None
 
 load_dotenv()
 warnings.filterwarnings('ignore')
@@ -66,8 +76,8 @@ def get_detections(limit=50, label=None, name=None, date_from=None, date_to=None
 # ============================================================
 # Models & Data
 # ============================================================
-embedder = FaceNet()
-face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+embedder = FaceNet() if FaceNet else None
+face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml') if cv2 else None
 
 def load_embeddings():
     nd, cd = {}, {}
