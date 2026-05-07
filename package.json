@@ -1,0 +1,13 @@
+{
+  "name": "sentinel-ai",
+  "version": "1.0.0",
+  "description": "Sentinel AI Security Platform",
+  "main": "app.py",
+  "scripts": {
+    "dev": "./.venv/bin/python app.py",
+    "start": "./.venv/bin/python app.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
