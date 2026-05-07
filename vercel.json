@@ -2,11 +2,7 @@
   "builds": [
     {
       "src": "backend/app.py",
-      "use": "@vercel/python",
-      "config": {
-        "pythonVersion": "3.9",
-        "requirements": "backend/requirements.txt"
-      }
+      "use": "@vercel/python"
     }
   ],
   "routes": [
@@ -16,6 +12,6 @@
     }
   ],
   "env": {
-    "FLASK_ENV": "production"
+    "PYTHONUNBUFFERED": "1"
   }
 }
