@@ -16,11 +16,15 @@ def get_supabase():
     """Lazy-init Supabase client."""
     global _supabase_client
     if _supabase_client is None:
-        from supabase import create_client
-        url = os.environ.get("SUPABASE_URL", "")
-        key = os.environ.get("SUPABASE_KEY") or os.environ.get("SUPABASE_ANON_KEY", "")
-        if url and key:
-            _supabase_client = create_client(url, key)
+        try:
+            from supabase import create_client
+            url = os.environ.get("SUPABASE_URL", "")
+            key = os.environ.get("SUPABASE_KEY") or os.environ.get("SUPABASE_ANON_KEY", "")
+            if url and key:
+                _supabase_client = create_client(url, key)
+        except ImportError:
+            # Supabase not available - use mock
+            _supabase_client = None
     return _supabase_client
 
 
