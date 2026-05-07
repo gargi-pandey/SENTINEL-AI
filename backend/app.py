@@ -225,6 +225,20 @@ def generate_frames():
 # Routes — Core
 # ============================================================
 @app.route('/')
+def index():
+    """Public landing page/health check"""
+    return jsonify({
+        "status": "running",
+        "app": "SENTINEL AI - Face Recognition System",
+        "version": "1.0.0",
+        "endpoints": {
+            "health": "/api/health",
+            "login": "/login",
+            "signup": "/signup"
+        }
+    })
+
+@app.route('/dashboard')
 @login_required
 def home(): return render_template("index.html")
 
