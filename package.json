@@ -4,8 +4,9 @@
   "description": "Sentinel AI Security Platform",
   "main": "backend/app.py",
   "scripts": {
-    "dev": "cd backend && python app.py",
-    "start": "cd backend && python app.py"
+    "build": "cd backend && ../.venv/bin/python3 populate_db.py && ../.venv/bin/python3 embeddings.py",
+    "dev": "cd backend && ../.venv/bin/python3 app.py",
+    "start": "cd backend && ../.venv/bin/python3 app.py"
   },
   "keywords": [],
   "author": "",

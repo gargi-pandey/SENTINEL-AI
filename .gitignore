@@ -1,13 +1,38 @@
+
+# Environment variables and secrets
 .env
-.venv/
+.env.*
+!.env.example
+
+# Python virtual environments
 venv/
+.venv/
+env/
+
+# Python cache
 __pycache__/
-*.pkl
-*.db
+*.py[cod]
+.pytest_cache/
+
+# IDE files
+.idea/
+
+# Local datasets and detection outputs
+dataset/
 detections/
-uploads/
-DATASET/
-known_faces/
-*.csv
-.vscode/
+
+# Private/generated data
+*.pkl
+logs.csv
+
+# OS files
 .DS_Store
+
+# Node dependencies
+node_modules/
+test_frame.jpg
+# Database files
+*.db
+
+# VS Code local settings
+.vscode/

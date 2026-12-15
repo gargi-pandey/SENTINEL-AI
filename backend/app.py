@@ -1,4 +1,4 @@
-from flask import Flask, Response, jsonify, render_template, request, send_file, session
+from flask import Flask, Response, jsonify, render_template, request, send_file, session, redirect, url_for
 from flask_cors import CORS
 import pickle, numpy as np, os, time, json, warnings, threading, sqlite3, psutil, glob
 from datetime import datetime
@@ -13,13 +13,18 @@ except ImportError:
     cv2 = None
 
 try:
+    from mtcnn import MTCNN
+except ImportError:
+    MTCNN = None
+
+try:
     from keras_facenet import FaceNet
 except ImportError:
     FaceNet = None
 
 load_dotenv()
 warnings.filterwarnings('ignore')
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'sentinel-dev-secret-change-me')
@@ -77,6 +82,7 @@ def get_detections(limit=50, label=None, name=None, date_from=None, date_to=None
 # Models & Data
 # ============================================================
 embedder = FaceNet() if FaceNet else None
+mtcnn_detector = MTCNN() if MTCNN else None
 face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml') if cv2 else None
 
 def load_embeddings():
@@ -170,11 +176,23 @@ def generate_frames():
     global camera, camera_active, detection_count_session
     while camera_active:
         with camera_lock:
-            if camera is None or not camera.isOpened(): break
+            if camera is None:
+                print("[ERROR] Camera object is None!", flush=True)
+                break
+            if not camera.isOpened():
+                print("[ERROR] Camera is not opened!", flush=True)
+                break
             ret, frame = camera.read()
-        if not ret: time.sleep(0.03); continue
+        if not ret:
+            print("[ERROR] Failed to read frame from camera!", flush=True)
+            time.sleep(0.03)
+            continue
 
-        frame = cv2.resize(frame, (640, 480))
+        try:
+            frame = cv2.resize(frame, (640, 480))
+        except Exception as e:
+            print(f"[ERROR] Exception during resize: {e}", flush=True)
+            continue
         fps_counter["frames"] += 1
         elapsed = time.time() - fps_counter["last_time"]
         if elapsed >= 1.0:
@@ -191,13 +209,25 @@ def generate_frames():
             except: continue
             cn, cd_ = find_best_match(emb, criminal_data)
             nn, nd_ = find_best_match(emb, normal_data)
-            if cd_ < nd_:
-                name, label, color = cn, ("Criminal" if cd_ < 0.55 else "Suspicious"), (0,0,255)
+            
+            # Thresholds for FaceNet (Cosine Distance)
+            CRIMINAL_THRESHOLD = 0.40
+            NORMAL_THRESHOLD = 0.58
+
+            # PRIORITY LOGIC: Check Normal match first to avoid false criminal alerts
+            if nd_ < NORMAL_THRESHOLD:
+                name, label, color = nn, "Normal", (0,255,0)
+                dist, mdb = nd_, "normal"
+            elif cd_ < CRIMINAL_THRESHOLD:
+                name, label, color = cn, "Criminal", (0,0,255)
                 dist, mdb = cd_, "criminal"
             else:
-                name, label, color = nn, ("Normal" if nd_ < 0.75 else "Unknown"), (0,255,0)
-                dist, mdb = nd_, "normal"
+                name, label, color = "Unknown Person", "Unknown", (128,128,128)
+                dist, mdb = min(cd_, nd_), "unknown"
+            
             conf = distance_to_confidence(dist)
+            print(f"DEBUG: Best Match={name} | Dist={dist:.4f} | Label={label} | Conf={conf:.1f}%", flush=True)
+
             is_spoof = not check_liveness(face)
             is_masked = check_mask(face)
             mask_text = "[MASKED]" if is_masked else "[UNMASKED]"
@@ -236,17 +266,20 @@ def generate_frames():
 # ============================================================
 @app.route('/')
 def index():
-    """Public landing page/health check"""
-    return jsonify({
-        "status": "running",
-        "app": "SENTINEL AI - Face Recognition System",
-        "version": "1.0.0",
-        "endpoints": {
-            "health": "/api/health",
-            "login": "/login",
-            "signup": "/signup"
-        }
-    })
+    """Redirect to dashboard or return health check JSON if requested"""
+    if request.headers.get('Accept') == 'application/json':
+        return jsonify({
+            "status": "running",
+            "app": "SENTINEL AI - Face Recognition System",
+            "version": "1.0.0",
+            "endpoints": {
+                "health": "/api/health",
+                "login": "/auth/login",
+                "signup": "/auth/signup",
+                "dashboard": "/dashboard"
+            }
+        })
+    return redirect(url_for('home'))
 
 @app.route('/dashboard')
 @login_required
@@ -352,9 +385,9 @@ def serve_detection_image(filename):
 def get_profile_image(name):
     # Search for an original registered image in DATASET folders
     safe_name = name.strip()
-    paths = glob.glob(os.path.join(BASE_DIR, "DATASET", "CRIMINAL", safe_name, "*.*"))
+    paths = glob.glob(os.path.join(os.path.dirname(BASE_DIR), "DATASET", "CRIMINAL", safe_name, "*.*"))
     if not paths:
-        paths = glob.glob(os.path.join(BASE_DIR, "DATASET", "NORMAL", safe_name, "*.*"))
+        paths = glob.glob(os.path.join(os.path.dirname(BASE_DIR), "DATASET", "NORMAL", safe_name, "*.*"))
     
     if paths:
         # Return the first image found
@@ -393,22 +426,42 @@ def upload_file():
     if file.filename.lower().endswith(('.png', '.jpg', '.jpeg')):
         frame = cv2.imread(filepath)
         if frame is not None:
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            faces = face_cascade.detectMultiScale(gray, 1.1, 8) # Increased to 8
-            for (x, y, w, h) in faces:
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            
+            # Use MTCNN for better accuracy in offline analysis
+            if mtcnn_detector:
+                faces = mtcnn_detector.detect_faces(rgb)
+                detected_boxes = [f['box'] for f in faces]
+            else:
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                faces = face_cascade.detectMultiScale(gray, 1.1, 3)
+                detected_boxes = faces
+
+            for box in detected_boxes:
                 try:
+                    x, y, w, h = box
+                    x, y = abs(x), abs(y)
                     face = cv2.resize(frame[y:y+h, x:x+w], (160, 160))
                     emb = embedder.embeddings(np.expand_dims(face, 0))[0]
                     emb = emb / (np.linalg.norm(emb) + 1e-10)
                     
                     cn, cd_ = find_best_match(emb, criminal_data)
                     nn, nd_ = find_best_match(emb, normal_data)
-                    if cd_ < nd_:
-                        name, label, color = cn, ("Criminal" if cd_ < 0.55 else "Suspicious"), (0,0,255)
+                    
+                    CRIMINAL_THRESHOLD = 0.40
+                    NORMAL_THRESHOLD = 0.58
+
+                    if nd_ < NORMAL_THRESHOLD:
+                        name, label, color = nn, "Normal", (0,255,0)
+                        dist, mdb = nd_, "normal"
+                    elif cd_ < CRIMINAL_THRESHOLD:
+                        name, label, color = cn, "Criminal", (0,0,255)
                         dist, mdb = cd_, "criminal"
                     else:
-                        name, label, color = nn, ("Normal" if nd_ < 0.75 else "Unknown"), (0,255,0)
-                        dist, mdb = nd_, "normal"
+                        name, label, color = "Unknown Person", "Unknown", (128,128,128)
+                        dist, mdb = min(cd_, nd_), "unknown"
+                    
+                    print(f"UPLOAD DEBUG: Name={name} | Dist={dist:.4f}", flush=True)
                         
                     conf = distance_to_confidence(dist)
                     is_spoof = not check_liveness(face)
@@ -448,22 +501,41 @@ def upload_file():
             frame_count += 1
             if frame_count % int(fps) != 0: continue # Process 1 frame per second
             
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            faces = face_cascade.detectMultiScale(gray, 1.1, 5)
-            for (x, y, w, h) in faces:
+            rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            if mtcnn_detector:
+                faces = mtcnn_detector.detect_faces(rgb)
+                detected_boxes = [f['box'] for f in faces]
+            else:
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                faces = face_cascade.detectMultiScale(gray, 1.1, 3)
+                detected_boxes = faces
+
+            for box in detected_boxes:
                 try:
+                    x, y, w, h = box
+                    x, y = abs(x), abs(y)
                     face = cv2.resize(frame[y:y+h, x:x+w], (160, 160))
                     emb = embedder.embeddings(np.expand_dims(face, 0))[0]
                     emb = emb / (np.linalg.norm(emb) + 1e-10)
                     
                     cn, cd_ = find_best_match(emb, criminal_data)
                     nn, nd_ = find_best_match(emb, normal_data)
-                    if cd_ < nd_:
-                        name, label = cn, ("Criminal" if cd_ < 0.55 else "Suspicious")
+                    
+                    CRIMINAL_THRESHOLD = 0.40
+                    NORMAL_THRESHOLD = 0.58
+
+                    if nd_ < NORMAL_THRESHOLD:
+                        name, label = nn, "Normal"
+                        dist, mdb = nd_, "normal"
+                    elif cd_ < CRIMINAL_THRESHOLD:
+                        name, label = cn, "Criminal"
                         dist, mdb = cd_, "criminal"
                     else:
-                        name, label = nn, ("Normal" if nd_ < 0.75 else "Unknown")
-                        dist, mdb = nd_, "normal"
+                        name, label = "Unknown Person", "Unknown"
+                        dist, mdb = min(cd_, nd_), "unknown"
+                    
+                    print(f"VIDEO DEBUG: Name={name} | Dist={dist:.4f}", flush=True)
+
                         
                     # To avoid spam, only record if we haven't seen this person in this video yet
                     if not any(f['name'] == name for f in found_faces):
@@ -543,15 +615,21 @@ def health():
 # ============================================================
 @app.route('/api/criminal_db')
 def criminal_db():
+    conn = sqlite3.connect(DB_PATH)
+    rows = conn.execute("SELECT name FROM persons WHERE type='criminal'").fetchall()
+    conn.close()
     result = []
-    for name in criminal_data.keys():
+    for (name,) in rows:
         meta = criminal_metadata.get(name, {})
         result.append({'name': name, 'crime': meta.get('crime','Unknown'), 'status': meta.get('status','Unknown'), 'age': meta.get('age','')})
     return jsonify(result)
 
 @app.route('/api/normal_db')
 def normal_db_route():
-    return jsonify([{'name': name} for name in normal_data.keys()])
+    conn = sqlite3.connect(DB_PATH)
+    rows = conn.execute("SELECT name FROM persons WHERE type='normal'").fetchall()
+    conn.close()
+    return jsonify([{'name': r[0]} for r in rows])
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001, debug=True, threaded=True)

@@ -3,7 +3,7 @@ import numpy as np
 from .database import get_connection
 
 # Default threshold (tune later)
-DEFAULT_SIMILARITY_THRESHOLD = 0.65
+DEFAULT_SIMILARITY_THRESHOLD = 0.82
 
 
 # 🔥 Cosine similarity
